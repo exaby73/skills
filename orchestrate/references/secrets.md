@@ -5,7 +5,7 @@ A secret that enters an agent's context can end up in a log, a transcript, or a 
 ## Keep Values Out of Sight
 
 - Never print the environment or a secret: no `env`, `printenv`, `set -x`, `echo $SECRET`, or `cat` of an env file. Check a variable is set with `[ -n "$NAME" ] && echo set`.
-- Keep secrets out of briefs, pull requests, issues, commit messages, and the checkpoint log. Name the file that holds one instead.
+- Keep secrets out of briefs, pull requests, issues, commit messages, and the log, in OR Notes or the checkpoint file. Name the file that holds one instead.
 
 ## Take a Secret From the Owner
 
