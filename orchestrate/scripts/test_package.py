@@ -20,6 +20,16 @@ EXPECTED_PACKAGE_PATHS = {
     "references/visual-review.md",
     "scripts/test_package.py",
 }
+# The old product name may appear only in the one bullet that tells orchestrators it was renamed.
+RENAMED_NOTE = (
+    "   - **The old name:** Orc Notes was called OR Notes. When only its old `ornotes` CLI is on your PATH, "
+    "tell the owner to install Orc Notes, which moves the old sessions into it. Until then, keep the checkpoint file. "
+    "When no checkpoint file exists yet, start one from the old session whose name and latest log line match this orchestration: copy that session's "
+    "unfinished entries into the file's \"In flight\", reading them with `ornotes` and writing nothing with it.\n"
+)
+# "OR Notes" with a capital O in any case or spacing, `or_notes` and `or-notes`, and `ornotes` in any case;
+# plain English like "comments or notes" passes.
+OLD_NAME = re.compile(r"\bO[Rr][\s_-]?[Nn][Oo][Tt][Ee][Ss]\b|\bor[_-]notes\b|(?i:ornotes)")
 FORBIDDEN = ("ai_share", "Hexsis", "glasspage.ai", "/staff/notices", "SvelteKit", "Cloudflare", "Drizzle", "Polar")
 # Glass Page may appear only in its optional-integration section.
 GLASS_PAGE_FILES = {"references/visual-review.md", "SKILL.md"}
@@ -39,11 +49,19 @@ REQUIRED = {
         "Never ask a simple one",
         ".scratch/orchestrator/pending-approvals.md",
         ".scratch/orchestrator-checkpoint-",
-        "command -v ornotes",
-        "and the `ornotes` skill loads",
+        "command -v orcnotes",
+        "run `orcnotes skills install`",
+        "run `orcnotes skills ack`",
+        "Orc Notes is then your log",
+        "when the CLI is there, load the `orcnotes` skill",
+        "its CLI and its skill is installed",
+        "Carry checkpoint files over",
+        "Take the checkpoint files oldest first",
+        "Delete the files only once every write has succeeded",
+        "When no checkpoint file exists yet, start one from the old session",
+        "When either command fails, keep the checkpoint file",
         "never guess",
-        "under the `ornotes` skill's close rules",
-        "the `ornotes` skill",
+        "under the `orcnotes` skill's close rules",
         "keep no checkpoint file beside it",
         "a status that needs the human",
         "Waiting on you",
@@ -152,6 +170,10 @@ def main() -> None:
         text = path.read_text()
         for word in FORBIDDEN:
             require(word not in text, f"{rel}: product-specific '{word}'")
+        if rel == "SKILL.md":
+            require(text.count(RENAMED_NOTE) == 1, "SKILL.md must hold the old-name rule exactly once")
+        old_name = OLD_NAME.search(text.replace(RENAMED_NOTE, ""))
+        require(old_name is None, f"{rel}: old product name '{old_name and old_name.group(0)}' outside the old-name rule")
         if "Glass Page" in text:
             require(rel in GLASS_PAGE_FILES, f"{rel}: Glass Page belongs only in the optional integration")
         for phrase in REQUIRED.get(rel, ()):
