@@ -20,6 +20,8 @@ EXPECTED_PACKAGE_PATHS = {
     "references/visual-review.md",
     "scripts/test_package.py",
 }
+# The old product name may appear only in the one sentence that tells orchestrators it was renamed.
+RENAMED_NOTE = "Orc Notes was called OR Notes: when only its old `ornotes` CLI is on your PATH"
 FORBIDDEN = ("ai_share", "Hexsis", "glasspage.ai", "/staff/notices", "SvelteKit", "Cloudflare", "Drizzle", "Polar")
 # Glass Page may appear only in its optional-integration section.
 GLASS_PAGE_FILES = {"references/visual-review.md", "SKILL.md"}
@@ -39,11 +41,12 @@ REQUIRED = {
         "Never ask a simple one",
         ".scratch/orchestrator/pending-approvals.md",
         ".scratch/orchestrator-checkpoint-",
-        "command -v ornotes",
-        "and the `ornotes` skill loads",
+        "command -v orcnotes",
+        "and the `orcnotes` skill loads",
+        "run `orcnotes skills install`",
         "never guess",
-        "under the `ornotes` skill's close rules",
-        "the `ornotes` skill",
+        "under the `orcnotes` skill's close rules",
+        "the `orcnotes` skill",
         "keep no checkpoint file beside it",
         "a status that needs the human",
         "Waiting on you",
@@ -152,6 +155,8 @@ def main() -> None:
         text = path.read_text()
         for word in FORBIDDEN:
             require(word not in text, f"{rel}: product-specific '{word}'")
+        old_name = text.replace(RENAMED_NOTE, "")
+        require("OR Notes" not in old_name and "ornotes" not in old_name, f"{rel}: old product name outside the rename note")
         if "Glass Page" in text:
             require(rel in GLASS_PAGE_FILES, f"{rel}: Glass Page belongs only in the optional integration")
         for phrase in REQUIRED.get(rel, ()):
