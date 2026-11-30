@@ -20,8 +20,14 @@ EXPECTED_PACKAGE_PATHS = {
     "references/visual-review.md",
     "scripts/test_package.py",
 }
-# The old product name may appear only in the one sentence that tells orchestrators it was renamed.
-RENAMED_NOTE = "Orc Notes was called OR Notes: when only its old `ornotes` CLI is on your PATH"
+# The old product name may appear only in the one bullet that tells orchestrators it was renamed.
+RENAMED_NOTE = (
+    "   - **The old name:** Orc Notes was called OR Notes. When only its old `ornotes` CLI is on your PATH, "
+    "tell the owner to install Orc Notes, which brings the old sessions with it. Until then, keep the checkpoint file, "
+    "and copy the open session's unfinished entries into its \"In flight\" with `ornotes`. Once Orc Notes is installed, "
+    "resume that session in it, and add each item the checkpoint file gained as an entry.\n"
+)
+OLD_NAME = re.compile(r"\bOR[\s_-]?Notes\b|ornotes", re.IGNORECASE)
 FORBIDDEN = ("ai_share", "Hexsis", "glasspage.ai", "/staff/notices", "SvelteKit", "Cloudflare", "Drizzle", "Polar")
 # Glass Page may appear only in its optional-integration section.
 GLASS_PAGE_FILES = {"references/visual-review.md", "SKILL.md"}
@@ -42,11 +48,12 @@ REQUIRED = {
         ".scratch/orchestrator/pending-approvals.md",
         ".scratch/orchestrator-checkpoint-",
         "command -v orcnotes",
-        "and the `orcnotes` skill loads",
         "run `orcnotes skills install`",
+        "run `orcnotes skills ack`",
+        "Orc Notes is then your log",
+        "When either command fails, keep the checkpoint file",
         "never guess",
         "under the `orcnotes` skill's close rules",
-        "the `orcnotes` skill",
         "keep no checkpoint file beside it",
         "a status that needs the human",
         "Waiting on you",
@@ -155,8 +162,10 @@ def main() -> None:
         text = path.read_text()
         for word in FORBIDDEN:
             require(word not in text, f"{rel}: product-specific '{word}'")
-        old_name = text.replace(RENAMED_NOTE, "")
-        require("OR Notes" not in old_name and "ornotes" not in old_name, f"{rel}: old product name outside the rename note")
+        if rel == "SKILL.md":
+            require(text.count(RENAMED_NOTE) == 1, "SKILL.md must hold the old-name rule exactly once")
+        old_name = OLD_NAME.search(text.replace(RENAMED_NOTE, ""))
+        require(old_name is None, f"{rel}: old product name '{old_name and old_name.group(0)}' outside the old-name rule")
         if "Glass Page" in text:
             require(rel in GLASS_PAGE_FILES, f"{rel}: Glass Page belongs only in the optional integration")
         for phrase in REQUIRED.get(rel, ()):
