@@ -23,11 +23,12 @@ EXPECTED_PACKAGE_PATHS = {
 # The old product name may appear only in the one bullet that tells orchestrators it was renamed.
 RENAMED_NOTE = (
     "   - **The old name:** Orc Notes was called OR Notes. When only its old `ornotes` CLI is on your PATH, "
-    "tell the owner to install Orc Notes, which brings the old sessions with it. Until then, keep the checkpoint file, "
-    "and copy the open session's unfinished entries into its \"In flight\" with `ornotes`. Once Orc Notes is installed, "
-    "resume that session in it, and add each item the checkpoint file gained as an entry.\n"
+    "tell the owner to install Orc Notes, which moves the old sessions into it. Until then, keep the checkpoint file. "
+    "Start it from the old session whose name and latest log line match this orchestration: copy that session's "
+    "unfinished entries into the file's \"In flight\", reading them with `ornotes` and writing nothing with it.\n"
 )
-OLD_NAME = re.compile(r"\bOR[\s_-]?Notes\b|ornotes", re.IGNORECASE)
+# "OR Notes" in its own capitals (so plain English like "comments or notes" passes), and `ornotes` in any case.
+OLD_NAME = re.compile(r"\bOR[\s_-]?[Nn]otes\b|(?i:ornotes)")
 FORBIDDEN = ("ai_share", "Hexsis", "glasspage.ai", "/staff/notices", "SvelteKit", "Cloudflare", "Drizzle", "Polar")
 # Glass Page may appear only in its optional-integration section.
 GLASS_PAGE_FILES = {"references/visual-review.md", "SKILL.md"}
@@ -51,6 +52,10 @@ REQUIRED = {
         "run `orcnotes skills install`",
         "run `orcnotes skills ack`",
         "Orc Notes is then your log",
+        "when the CLI is there, load the `orcnotes` skill",
+        "its CLI and its skill is installed",
+        "Carry a checkpoint file over",
+        "Then delete both files, so no checkpoint file stays beside Orc Notes",
         "When either command fails, keep the checkpoint file",
         "never guess",
         "under the `orcnotes` skill's close rules",
